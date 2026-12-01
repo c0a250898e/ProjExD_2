@@ -69,6 +69,9 @@ def main():
         old_rct = kk_rct.copy()
         kk_rct.move_ip(sum_mv)
 
+        if kk_rct.colliderect(bb_rct):
+            return
+        
         if check_bound(kk_rct) != (True, True):
             kk_rct = old_rct
 
