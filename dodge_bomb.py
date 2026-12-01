@@ -4,7 +4,6 @@ import sys
 import time
 import pygame as pg
 
-
 WIDTH, HEIGHT = 1100, 650
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
@@ -15,7 +14,6 @@ DELTA = {
     pg.K_RIGHT: (5, 0),
 }
 
-
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     
     yoko, tate = True, True
@@ -24,7 +22,6 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     if obj_rct.top < 0 or obj_rct.bottom > HEIGHT:  # 縦方向判定
         tate = False
     return yoko, tate
-
 
 def gameover(screen: pg.Surface) -> None:
     
@@ -55,7 +52,6 @@ def gameover(screen: pg.Surface) -> None:
     pg.display.update()
     time.sleep(5)
 
-
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     
     bb_imgs = []
@@ -66,7 +62,6 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
         bb_imgs.append(bb_img)
     bb_accs = [a for a in range(1, 11)]
     return bb_imgs, bb_accs
-
 
 def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     
@@ -83,7 +78,6 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
         (5, 5): pg.transform.rotozoom(kk_flip, -45, 0.9),   # 右下
         (0, 5): pg.transform.rotozoom(kk_flip, -90, 0.9),   # 下
     }
-
 
 def main() -> None:
     
@@ -158,7 +152,6 @@ def main() -> None:
         pg.display.update()
         tmr += 1
         clock.tick(50)
-
 
 if __name__ == "__main__":
     pg.init()
