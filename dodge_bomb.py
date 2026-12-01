@@ -1,7 +1,7 @@
-
 import os
-import sys
 import random
+import sys
+import time
 import pygame as pg
 
 
@@ -12,22 +12,52 @@ DELTA = {
     pg.K_UP: (0, -5),
     pg.K_DOWN: (0, 5),
     pg.K_LEFT: (-5, 0),
-    pg.K_RIGHT: (5, 0)
+    pg.K_RIGHT: (5, 0),
 }
 
-def check_bound(obj_rct):
+
+def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     
     yoko, tate = True, True
-
-    if obj_rct.left < 0 or obj_rct.right > WIDTH:
+    if obj_rct.left < 0 or obj_rct.right > WIDTH:  # 横方向判定
         yoko = False
-    if obj_rct.top < 0 or obj_rct.bottom > HEIGHT:
+    if obj_rct.top < 0 or obj_rct.bottom > HEIGHT:  # 縦方向判定
         tate = False
-
     return yoko, tate
 
 
-def main():
+def gameover(screen: pg.Surface) -> None:
+    
+    # 1. 黒い矩形を描画するための空のSurfaceを作り、黒い矩形を描画する
+    blackout = pg.Surface((WIDTH, HEIGHT))
+    pg.draw.rect(blackout, (0, 0, 0), (0, 0, WIDTH, HEIGHT))
+
+    # 2. 1のSurfaceの透明度を設定する
+    blackout.set_alpha(200)
+
+    # 3. 白文字でGame Overと書かれたフォントSurfaceを作り、1のSurfaceにblitする
+    fonto = pg.font.Font(None, 80)
+    txt = fonto.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+    blackout.blit(txt, txt_rct)
+
+    # 4. こうかとん画像をロードし、こうかとんSurfaceを作り、1のSurfaceにblitする
+    kk_cry_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
+    kk_left_rct = kk_cry_img.get_rect(center=(WIDTH // 2 - 200, HEIGHT // 2))
+    kk_right_rct = kk_cry_img.get_rect(center=(WIDTH // 2 + 200, HEIGHT // 2))
+    blackout.blit(kk_cry_img, kk_left_rct)
+    blackout.blit(kk_cry_img, kk_right_rct)
+
+    # 5. 1のSurfaceをscreen Surfaceにblitする
+    screen.blit(blackout, (0, 0))
+
+    # 6. pg.display.update()したら、time.sleep(5)する
+    pg.display.update()
+    time.sleep(5)
+
+
+def main() -> None:
+    
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")
@@ -45,8 +75,7 @@ def main():
     bb_rct.center = random.randint(0, WIDTH), random.randint(0, HEIGHT)
 
     # 爆弾の速度
-    vx = 5
-    vy = 5
+    vx, vy = 5, 5
 
     clock = pg.time.Clock()
     tmr = 0
@@ -69,24 +98,22 @@ def main():
         old_rct = kk_rct.copy()
         kk_rct.move_ip(sum_mv)
 
-        if kk_rct.colliderect(bb_rct):
+        if kk_rct.colliderect(bb_rct):  # こうかとんと爆弾が衝突したら
+            gameover(screen)
             return
-        
+
         if check_bound(kk_rct) != (True, True):
             kk_rct = old_rct
 
         # 爆弾の移動と表示
         bb_rct.move_ip(vx, vy)
-
         yoko, tate = check_bound(bb_rct)
-
         if not yoko:
             vx *= -1
         if not tate:
             vy *= -1
 
         screen.blit(bb_img, bb_rct)
-
         screen.blit(kk_img, kk_rct)
         pg.display.update()
         tmr += 1
